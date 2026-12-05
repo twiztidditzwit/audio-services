@@ -421,7 +421,19 @@ a:hover {
 }
 
 .section--alt {
-  background: rgba(19, 22, 28, 0.72);
+  background-color: #101218;
+  background-image:
+    repeating-linear-gradient(
+      -24deg,
+      rgba(255, 255, 255, 0.015) 0,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+}
+
+.section--crimson-edge {
+  border-top: 3px solid var(--accent-primary);
 }
 
 .section__header {
@@ -855,6 +867,174 @@ tr:last-child td {
   color: var(--text-muted);
 }
 
+/* Video & Graphics Showcase Widgets (Portfolio) */
+.video-showcase {
+  border: 2px solid var(--ink-black);
+  border-radius: var(--radius-sm);
+  background: #050608;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+}
+
+.video-showcase video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #050608;
+}
+
+.video-showcase--vertical {
+  max-width: 260px;
+  margin-inline: auto;
+}
+
+.video-showcase--vertical video {
+  aspect-ratio: 9 / 16;
+}
+
+.video-showcase--wide video {
+  aspect-ratio: 16 / 9;
+}
+
+.gfx-showcase {
+  display: grid;
+  gap: 0.65rem;
+  background: #0b0c10;
+  border: 1.5px solid var(--ink-black);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+}
+
+.gfx-stage {
+  position: relative;
+  border: 1.5px solid var(--ink-black);
+  border-radius: var(--radius-sm);
+  background: #050608;
+  overflow: hidden;
+  padding: 0;
+  width: 100%;
+  cursor: pointer;
+}
+
+.gfx-stage img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #050608;
+}
+
+.gfx-stage__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.gfx-thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.gfx-thumb {
+  padding: 0;
+  border: 2px solid var(--ink-black);
+  border-radius: 4px;
+  overflow: hidden;
+  background: #050608;
+  cursor: pointer;
+  opacity: 0.68;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.gfx-thumb:hover {
+  opacity: 0.92;
+}
+
+.gfx-thumb[aria-pressed="true"] {
+  opacity: 1;
+  border-color: var(--accent-primary-bright);
+  box-shadow: 0 0 0 1px var(--accent-primary-bright);
+}
+
+.gfx-thumb img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+/* About Dale / Producer & Persona Panels */
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 2rem;
+  align-items: center;
+}
+
+.persona-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.persona-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.stack-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 1rem;
+}
+
+.stack-pill {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-secondary);
+  background: #0b0c10;
+  border: 1.5px solid var(--ink-black);
+  box-shadow: 2px 2px 0 var(--ink-black);
+  border-radius: 4px;
+  padding: 0.25rem 0.55rem;
+}
+
+.mini-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.mini-gallery__item {
+  border: 2px solid var(--ink-black);
+  border-radius: var(--radius-md);
+  box-shadow: var(--panel-shadow);
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.mini-gallery__item img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.mini-gallery__item figcaption {
+  padding: 0.55rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+  border-top: 2px solid var(--ink-black);
+}
+
 /* DiTZW!T Promotional Art Gallery */
 .promo-gallery {
   display: grid;
@@ -1171,12 +1351,14 @@ tr:last-child td {
     display: flex;
   }
 
-  .hero--split {
+  .hero--split,
+  .about-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .grid--3,
-  .promo-gallery {
+  .promo-gallery,
+  .mini-gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1185,6 +1367,8 @@ tr:last-child td {
   .grid--2,
   .grid--3,
   .promo-gallery,
+  .mini-gallery,
+  .persona-pair,
   .form-row,
   .cta-poster {
     grid-template-columns: minmax(0, 1fr);

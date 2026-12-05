@@ -11,11 +11,14 @@
     });
   }
 
-  // Before/after audio comparison toggle (portfolio page)
-  const abToggle = document.querySelector(".ab-toggle");
-  const abAudio = document.getElementById("audio-ab");
-  if (abToggle && abAudio) {
-    const abLabel = abToggle.parentElement.querySelector("[data-ab-label-text]");
+  // Before/after A/B audio comparison toggles (supports multiple cards)
+  document.querySelectorAll(".ab-toggle").forEach(function (abToggle) {
+    const compareWrap = abToggle.closest(".audio-compare");
+    if (!compareWrap) return;
+    const abAudio = compareWrap.querySelector("audio");
+    const abLabel = compareWrap.querySelector("[data-ab-label-text]");
+    if (!abAudio) return;
+
     abToggle.addEventListener("click", function (event) {
       const btn = event.target.closest("button[data-ab-src]");
       if (!btn) return;
@@ -34,16 +37,16 @@
         b.setAttribute("aria-pressed", String(b === btn));
       });
     });
-  }
+  });
 
-  // Exclusive audio playback + animated card playing indicator
-  const audioEls = Array.from(document.querySelectorAll("audio"));
-  if (audioEls.length > 0) {
+  // Exclusive audio & video playback + animated card playing indicator
+  const mediaEls = Array.from(document.querySelectorAll("audio, video"));
+  if (mediaEls.length > 0) {
     const syncPlayingState = function () {
       document.querySelectorAll(".card.is-playing").forEach(function (card) {
         card.classList.remove("is-playing");
       });
-      audioEls.forEach(function (el) {
+      mediaEls.forEach(function (el) {
         if (!el.paused && !el.ended) {
           const card = el.closest(".card");
           if (card) card.classList.add("is-playing");
@@ -51,19 +54,48 @@
       });
     };
 
-    audioEls.forEach(function (audioEl) {
-      audioEl.addEventListener("play", function () {
-        audioEls.forEach(function (other) {
-          if (other !== audioEl && !other.paused) {
+    mediaEls.forEach(function (mediaEl) {
+      mediaEl.addEventListener("play", function () {
+        mediaEls.forEach(function (other) {
+          if (other !== mediaEl && !other.paused) {
             other.pause();
           }
         });
         syncPlayingState();
       });
-      audioEl.addEventListener("pause", syncPlayingState);
-      audioEl.addEventListener("ended", syncPlayingState);
+      mediaEl.addEventListener("pause", syncPlayingState);
+      mediaEl.addEventListener("ended", syncPlayingState);
     });
   }
+
+  // Interactive 5-graphic switcher (Social Media Graphics card)
+  document.querySelectorAll("[data-gfx-viewer]").forEach(function (viewer) {
+    const stageBtn = viewer.querySelector("[data-gfx-stage]");
+    const stageImg = viewer.querySelector("[data-gfx-img]");
+    const stageLabel = viewer.querySelector("[data-gfx-label]");
+    const thumbBtns = Array.from(viewer.querySelectorAll("[data-gfx-thumb]"));
+    if (!stageBtn || !stageImg || thumbBtns.length === 0) return;
+
+    thumbBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const src = btn.getAttribute("data-gfx-src");
+        const title = btn.getAttribute("data-gfx-title") || "";
+        const desc = btn.getAttribute("data-gfx-desc") || "";
+        if (!src) return;
+
+        stageImg.src = src;
+        stageImg.alt = title;
+        stageBtn.setAttribute("data-lightbox-src", src);
+        stageBtn.setAttribute("data-lightbox-title", title);
+        stageBtn.setAttribute("data-lightbox-desc", desc);
+        if (stageLabel) stageLabel.textContent = title;
+
+        thumbBtns.forEach(function (t) {
+          t.setAttribute("aria-pressed", String(t === btn));
+        });
+      });
+    });
+  });
 
   // Portfolio category filtering
   const filterButtons = Array.from(document.querySelectorAll("[data-portfolio-filter]"));
