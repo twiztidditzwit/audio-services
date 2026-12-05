@@ -1,8 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" role="img" aria-label="TwizTiDDiTzwiT Audio Services emblem">
-  <rect x="1" y="1" width="38" height="38" rx="8" fill="#12161C" stroke="#252C37" stroke-width="2"/>
-  <rect x="9" y="17" width="3" height="6" rx="1.5" fill="#38BDF8"/>
-  <rect x="14.5" y="12" width="3" height="16" rx="1.5" fill="#E07A38"/>
-  <rect x="20" y="8" width="3" height="24" rx="1.5" fill="#F3F5F8"/>
-  <rect x="25.5" y="13" width="3" height="14" rx="1.5" fill="#E07A38"/>
-  <rect x="31" y="16" width="2.5" height="8" rx="1.25" fill="#38BDF8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="DiTZW!T Audio Services gas-mask emblem">
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#0b0c10" stroke="#ff2a32" stroke-width="2.5"/>
+  <!-- Outer raised hood silhouette -->
+  <path d="M32 7C20.5 7 13 15.5 11.5 29L9.5 46C9.2 48.5 11.2 51 14 51H50C52.8 51 54.8 48.5 54.5 46L52.5 29C51 15.5 43.5 7 32 7Z" fill="#2d3138" stroke="#040507" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- Hood inner shadow -->
+  <path d="M32 12C23.2 12 17.5 19.2 17 30.5L16 44H48L47 30.5C46.5 19.2 40.8 12 32 12Z" fill="#090a0d" stroke="#040507" stroke-width="1.5"/>
+  <!-- Gas mask dome -->
+  <path d="M32 15C24.5 15 20.5 21 20.5 29.5C20.5 36.5 24.5 41.5 32 41.5C39.5 41.5 43.5 36.5 43.5 29.5C43.5 21 39.5 15 32 15Z" fill="#26292e" stroke="#040507" stroke-width="2.2"/>
+  <!-- Dual side filter canisters -->
+  <ellipse cx="17.2" cy="37" rx="5.2" ry="6.2" transform="rotate(-18 17.2 37)" fill="#363a42" stroke="#040507" stroke-width="2.2"/>
+  <ellipse cx="17.2" cy="37" rx="2.4" ry="3.2" transform="rotate(-18 17.2 37)" fill="#181a1f" stroke="#040507" stroke-width="1.4"/>
+  <ellipse cx="46.8" cy="37" rx="5.2" ry="6.2" transform="rotate(18 46.8 37)" fill="#363a42" stroke="#040507" stroke-width="2.2"/>
+  <ellipse cx="46.8" cy="37" rx="2.4" ry="3.2" transform="rotate(18 46.8 37)" fill="#181a1f" stroke="#040507" stroke-width="1.4"/>
+  <!-- Crimson lenses with half-lidded deadpan lids -->
+  <circle cx="26" cy="27.2" r="5.3" fill="#181a1f" stroke="#040507" stroke-width="1.8"/>
+  <circle cx="26" cy="27.5" r="4.1" fill="#ff2a32"/>
+  <circle cx="26" cy="28" r="2" fill="#ff767b"/>
+  <path d="M21 26.2H31V24.5C30 22.8 28.2 22 26 22C23.8 22 22 22.8 21 24.5Z" fill="#23262c" stroke="#040507" stroke-width="1.4"/>
+  <circle cx="38" cy="27.2" r="5.3" fill="#181a1f" stroke="#040507" stroke-width="1.8"/>
+  <circle cx="38" cy="27.5" r="4.1" fill="#ff2a32"/>
+  <circle cx="38" cy="28" r="2" fill="#ff767b"/>
+  <path d="M33 26.2H43V24.5C42 22.8 40.2 22 38 22C35.8 22 34 22.8 33 24.5Z" fill="#23262c" stroke="#040507" stroke-width="1.4"/>
+  <!-- Central snout valve -->
+  <circle cx="32" cy="37.5" r="6" fill="#2b2e34" stroke="#040507" stroke-width="2.2"/>
+  <circle cx="32" cy="37.5" r="3.2" fill="#14161b" stroke="#040507" stroke-width="1.4"/>
+  <line x1="32" y1="32" x2="32" y2="34.5" stroke="#040507" stroke-width="1.6"/>
+  <line x1="27.5" y1="40.5" x2="29.6" y2="39" stroke="#040507" stroke-width="1.6"/>
+  <line x1="36.5" y1="40.5" x2="34.4" y2="39" stroke="#040507" stroke-width="1.6"/>
 </svg>

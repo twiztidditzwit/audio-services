@@ -15,7 +15,7 @@
   const abToggle = document.querySelector(".ab-toggle");
   const abAudio = document.getElementById("audio-ab");
   if (abToggle && abAudio) {
-    const abLabel = abToggle.parentElement.querySelector("label[for='audio-ab']");
+    const abLabel = abToggle.parentElement.querySelector("[data-ab-label-text]");
     abToggle.addEventListener("click", function (event) {
       const btn = event.target.closest("button[data-ab-src]");
       if (!btn) return;
@@ -33,6 +33,127 @@
       abToggle.querySelectorAll("button").forEach(function (b) {
         b.setAttribute("aria-pressed", String(b === btn));
       });
+    });
+  }
+
+  // Exclusive audio playback + animated card playing indicator
+  const audioEls = Array.from(document.querySelectorAll("audio"));
+  if (audioEls.length > 0) {
+    const syncPlayingState = function () {
+      document.querySelectorAll(".card.is-playing").forEach(function (card) {
+        card.classList.remove("is-playing");
+      });
+      audioEls.forEach(function (el) {
+        if (!el.paused && !el.ended) {
+          const card = el.closest(".card");
+          if (card) card.classList.add("is-playing");
+        }
+      });
+    };
+
+    audioEls.forEach(function (audioEl) {
+      audioEl.addEventListener("play", function () {
+        audioEls.forEach(function (other) {
+          if (other !== audioEl && !other.paused) {
+            other.pause();
+          }
+        });
+        syncPlayingState();
+      });
+      audioEl.addEventListener("pause", syncPlayingState);
+      audioEl.addEventListener("ended", syncPlayingState);
+    });
+  }
+
+  // Portfolio category filtering
+  const filterButtons = Array.from(document.querySelectorAll("[data-portfolio-filter]"));
+  const portfolioCards = Array.from(document.querySelectorAll("[data-categories]"));
+  const filterCountEl = document.querySelector("[data-filter-count]");
+  const portfolioSections = Array.from(document.querySelectorAll("[data-portfolio-section]"));
+
+  if (filterButtons.length > 0 && portfolioCards.length > 0) {
+    const applyFilter = function (filterKey) {
+      let visibleCount = 0;
+
+      portfolioCards.forEach(function (card) {
+        const categories = (card.getAttribute("data-categories") || "").split(/\s+/);
+        const matches = filterKey === "all" || categories.includes(filterKey);
+        card.classList.toggle("is-hidden", !matches);
+        if (matches) visibleCount += 1;
+      });
+
+      portfolioSections.forEach(function (section) {
+        const hasVisibleCard = section.querySelector("[data-categories]:not(.is-hidden)") !== null;
+        section.hidden = !hasVisibleCard;
+      });
+
+      filterButtons.forEach(function (btn) {
+        const active = btn.getAttribute("data-portfolio-filter") === filterKey;
+        btn.setAttribute("aria-pressed", String(active));
+      });
+
+      if (filterCountEl) {
+        filterCountEl.textContent = "Showing " + visibleCount + " of " + portfolioCards.length + " showcase items";
+      }
+    };
+
+    filterButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyFilter(btn.getAttribute("data-portfolio-filter") || "all");
+      });
+    });
+
+    applyFilter("all");
+  }
+
+  // Comic Promo Art Lightbox
+  const lightbox = document.getElementById("art-lightbox");
+  const lightboxImg = document.getElementById("art-lightbox-img");
+  const lightboxTitle = document.getElementById("art-lightbox-title");
+  const lightboxDesc = document.getElementById("art-lightbox-desc");
+  const lightboxClose = document.getElementById("art-lightbox-close");
+  let lastTrigger = null;
+
+  if (lightbox && lightboxImg && lightboxClose) {
+    const closeLightbox = function () {
+      lightbox.classList.remove("is-open");
+      lightbox.setAttribute("aria-hidden", "true");
+      if (lastTrigger && typeof lastTrigger.focus === "function") {
+        lastTrigger.focus();
+      }
+      lastTrigger = null;
+    };
+
+    const openLightbox = function (trigger) {
+      lastTrigger = trigger;
+      const src = trigger.getAttribute("data-lightbox-src");
+      if (!src) return;
+      lightboxImg.src = src;
+      lightboxImg.alt = trigger.getAttribute("data-lightbox-title") || "DiTZW!T artwork";
+      if (lightboxTitle) lightboxTitle.textContent = trigger.getAttribute("data-lightbox-title") || "";
+      if (lightboxDesc) lightboxDesc.textContent = trigger.getAttribute("data-lightbox-desc") || "";
+      lightbox.classList.add("is-open");
+      lightbox.setAttribute("aria-hidden", "false");
+      lightboxClose.focus();
+    };
+
+    document.addEventListener("click", function (event) {
+      const trigger = event.target.closest("[data-lightbox-src]");
+      if (trigger) {
+        event.preventDefault();
+        openLightbox(trigger);
+        return;
+      }
+      if (event.target === lightbox) {
+        closeLightbox();
+      }
+    });
+
+    lightboxClose.addEventListener("click", closeLightbox);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && lightbox.classList.contains("is-open")) {
+        closeLightbox();
+      }
     });
   }
 
