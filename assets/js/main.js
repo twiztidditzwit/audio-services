@@ -1,6 +1,90 @@
 (function () {
   "use strict";
 
+  const rootEl = document.documentElement;
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const NAV_FLAG = "dit_nav";
+
+  // 1. Page Entry Unveil & BFCache Safety
+  function clearTransitionClasses() {
+    rootEl.classList.remove("is-page-leaving", "is-page-entering", "is-page-unveiling");
+  }
+
+  try {
+    sessionStorage.removeItem(NAV_FLAG);
+  } catch (_e) {}
+
+  if (rootEl.classList.contains("is-page-entering")) {
+    if (reducedMotion) {
+      clearTransitionClasses();
+    } else {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          rootEl.classList.remove("is-page-entering");
+          rootEl.classList.add("is-page-unveiling");
+          window.setTimeout(clearTransitionClasses, 380);
+        });
+      });
+    }
+  }
+
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) {
+      clearTransitionClasses();
+      try { sessionStorage.removeItem(NAV_FLAG); } catch (_e) {}
+    }
+  });
+
+  // 2. Link Prefetching & Fluid Cross-Page / Hash Transitions
+  const prefetchedUrls = new Set();
+
+  function resolveInternalPageUrl(anchor) {
+    if (!anchor || !anchor.hasAttribute("href")) return null;
+    const rawHref = anchor.getAttribute("href") || "";
+    if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:")) {
+      return null;
+    }
+    if (anchor.hasAttribute("download")) return null;
+    const targetAttr = anchor.getAttribute("target");
+    if (targetAttr && targetAttr.toLowerCase() !== "_self") return null;
+
+    let url;
+    try {
+      url = new URL(anchor.href, window.location.href);
+    } catch (_e) {
+      return null;
+    }
+
+    if (url.origin !== window.location.origin) return null;
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    if (url.pathname === window.location.pathname && url.search === window.location.search) {
+      return null;
+    }
+    return url;
+  }
+
+  function prefetchUrl(url) {
+    if (!url || prefetchedUrls.has(url.href)) return;
+    prefetchedUrls.add(url.href);
+    const link = document.createElement("link");
+    link.rel = "prefetch";
+    link.as = "document";
+    link.href = url.href;
+    document.head.appendChild(link);
+  }
+
+  document.addEventListener("pointerenter", function (event) {
+    const anchor = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+    const url = resolveInternalPageUrl(anchor);
+    if (url) prefetchUrl(url);
+  }, true);
+
+  document.addEventListener("focusin", function (event) {
+    const anchor = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+    const url = resolveInternalPageUrl(anchor);
+    if (url) prefetchUrl(url);
+  });
+
   // Mobile navigation toggle
   const navToggle = document.querySelector("[data-nav-toggle]");
   const navLinks = document.querySelector("[data-nav-links]");
@@ -9,6 +93,88 @@
       const isOpen = navLinks.classList.toggle("is-open");
       navToggle.setAttribute("aria-expanded", String(isOpen));
     });
+  }
+
+  document.addEventListener("click", function (event) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    const anchor = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+    if (!anchor) return;
+
+    const rawHref = anchor.getAttribute("href") || "";
+    if (rawHref.startsWith("#") && rawHref.length > 1) {
+      const targetEl = document.getElementById(rawHref.slice(1));
+      if (targetEl) {
+        if (navLinks && navLinks.classList.contains("is-open") && navToggle) {
+          navLinks.classList.remove("is-open");
+          navToggle.setAttribute("aria-expanded", "false");
+        }
+        targetEl.classList.remove("anchor-pulse");
+        void targetEl.offsetWidth;
+        targetEl.classList.add("anchor-pulse");
+        window.setTimeout(function () {
+          targetEl.classList.remove("anchor-pulse");
+        }, 1000);
+      }
+      return;
+    }
+
+    const url = resolveInternalPageUrl(anchor);
+    if (!url || reducedMotion) return;
+
+    event.preventDefault();
+    if (navLinks && navLinks.classList.contains("is-open") && navToggle) {
+      navLinks.classList.remove("is-open");
+      navToggle.setAttribute("aria-expanded", "false");
+    }
+
+    try {
+      sessionStorage.setItem(NAV_FLAG, "1");
+    } catch (_e) {}
+
+    rootEl.classList.remove("is-page-unveiling", "is-page-entering");
+    rootEl.classList.add("is-page-leaving");
+
+    window.setTimeout(function () {
+      window.location.assign(url.href);
+    }, 230);
+  });
+
+  // 3. Below-the-fold Scroll Reveal Animations
+  const revealCandidates = Array.from(
+    document.querySelectorAll(".card, .promo-panel, .mini-gallery__item, .cta-poster, .faq-item")
+  );
+  if (!reducedMotion && "IntersectionObserver" in window && revealCandidates.length > 0) {
+    const foldY = window.innerHeight * 0.94;
+    const toObserve = [];
+
+    revealCandidates.forEach(function (el, idx) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top > foldY) {
+        el.classList.add("reveal-item");
+        el.style.transitionDelay = String((idx % 3) * 55) + "ms";
+        toObserve.push(el);
+      }
+    });
+
+    if (toObserve.length > 0) {
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            observer.unobserve(entry.target);
+            window.setTimeout(function () {
+              entry.target.style.transitionDelay = "";
+            }, 520);
+          }
+        });
+      }, { rootMargin: "60px 0px", threshold: 0.04 });
+
+      toObserve.forEach(function (el) {
+        observer.observe(el);
+      });
+    }
   }
 
   // Before/after A/B audio comparison toggles (supports multiple cards)
@@ -111,7 +277,12 @@
         const categories = (card.getAttribute("data-categories") || "").split(/\s+/);
         const matches = filterKey === "all" || categories.includes(filterKey);
         card.classList.toggle("is-hidden", !matches);
-        if (matches) visibleCount += 1;
+        if (matches) {
+          visibleCount += 1;
+          if (card.classList.contains("reveal-item")) {
+            card.classList.add("is-revealed");
+          }
+        }
       });
 
       portfolioSections.forEach(function (section) {
