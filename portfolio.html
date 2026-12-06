@@ -75,6 +75,10 @@
   <link rel="stylesheet" href="assets/css/styles.css">
   <style>
     /* Scoped enhancements for portfolio.html */
+    html,
+    body {
+      overflow-x: clip;
+    }
     .listen-note {
       margin: 0;
       padding: 0.65rem 0.85rem;
@@ -106,6 +110,11 @@
       flex-wrap: wrap;
       gap: 0.5rem;
       margin-top: 0.15rem;
+    }
+    .card__top .badge {
+      max-width: 100%;
+      white-space: normal;
+      line-height: 1.35;
     }
     @media (max-width: 480px) {
       .card-cta .btn {
@@ -399,13 +408,17 @@
             <div class="card__body">
               <div class="card__top">
                 <h3>Short-Form Promotional Video</h3>
-                <span class="badge badge--cyan">Original production &middot; 9:16 (-14.0 LUFS)</span>
+                <span class="badge badge--cyan">Original music promo &middot; 9:16 (-16.3 LUFS)</span>
               </div>
-              <p>21.5s 9:16 vertical edit from DiTZW!T Ep. 01 featuring comic framing, live crimson waveform, ducked score, and burned dialogue captions (-14.0 LUFS).</p>
+              <p>Original promotional-style content made from my own music: 24s 9:16 vertical visualizer built from the Darkwave demo using FFmpeg, featuring live stereo waveform animation, timed studio captions, and a DiTZW!T CTA end card (-16.3 LUFS, -5.0 dBFS peak).</p>
               <div class="video-showcase video-showcase--vertical">
-                <video controls playsinline preload="metadata" poster="assets/img/promo/poster_9x16.jpg" aria-label="9:16 Short-Form DiTZW!T Promotional Reel">
-                  <source src="assets/media/preview_9x16.mp4" type="video/mp4">
+                <video id="video-short-promo" controls playsinline preload="metadata" poster="assets/img/promo/poster_darkwave_9x16.jpg" aria-label="9:16 Darkwave original music promotional visualizer video">
+                  <source src="assets/media/darkwave_visualizer_9x16.mp4" type="video/mp4">
                 </video>
+              </div>
+              <div class="download-row">
+                <span>Downloads:</span>
+                <a href="assets/media/darkwave_visualizer_9x16.mp4" download>Download 9:16 Visualizer MP4</a>
               </div>
               <div class="card-cta">
                 <a class="btn btn--primary btn--sm" href="contact.html">Request a free 30s test sample</a>
